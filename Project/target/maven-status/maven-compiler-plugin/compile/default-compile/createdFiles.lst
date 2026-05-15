@@ -1,0 +1,16 @@
+com\mycompany\project\ejb\EmployeeService.class
+com\mycompany\project\ejb\PaymentReminderTimerBean.class
+com\mycompany\project\ejb\TrainingEnrollmentService.class
+com\mycompany\project\entity\Title.class
+com\mycompany\project\ejb\EnrollmentDateUtils.class
+com\mycompany\project\web\EnrollmentDetailBean.class
+com\mycompany\project\web\LoginBean.class
+com\mycompany\project\web\StaffAuthFilter.class
+com\mycompany\project\web\EmployeeAdminBean.class
+com\mycompany\project\web\EnrollmentListBean.class
+com\mycompany\project\entity\Employee.class
+com\mycompany\project\web\WelcomeBean.class
+com\mycompany\project\entity\TrainingEnrollment.class
+com\mycompany\project\ejb\TrainingReminderProcessor.class
+com\mycompany\project\entity\PaymentWarning.class
+com\mycompany\project\entity\FeePayment.class

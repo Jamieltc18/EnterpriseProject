@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
+    <h:head>
+        <title>THEi HR — Welcome</title>
+        <h:outputStylesheet name="css/app.css"/>
+    </h:head>
+    <h:body>
+        <f:metadata>
+            <f:event type="preRenderView" listener="#{welcomeBean.refreshOnView}"/>
+        </f:metadata>
+        <header>
+            <h1>THEi Corporation — HR Training Portal</h1>
+            <nav>
+                <h:link outcome="welcome" value="Home"/>
+                <h:link outcome="enrollments" value="Training enrollments"/>
+                <h:link outcome="employees" value="Employees"/>
+                <h:form style="display:inline">
+                    <h:commandLink action="#{loginBean.logout}" value="Log out"/>
+                </h:form>
+            </nav>
+        </header>
+        <main>
+            <div class="panel">
+                <h2>Payment reminders</h2>
+                <p>Warnings stay active until the enrollment is marked fully paid. Sorted by days remaining before the 21-day cancellation rule.</p>
+                <h:messages styleClass="messages" globalOnly="true"/>
+                <ui:fragment rendered="#{empty welcomeBean.sortedWarnings}">
+                    <p>No active payment warnings.</p>
+                </ui:fragment>
+                <ui:repeat value="#{welcomeBean.sortedWarnings}" var="w">
+                    <div class="warn">
+                        <div>#{welcomeBean.formatWarning(w)}</div>
+                        <div style="margin-top:8px;">
+                            <h:link outcome="enrollment-detail" value="View enrollment" includeViewParams="false">
+                                <f:param name="id" value="#{w.trainingEnrollment.id}"/>
+                            </h:link>
+                        </div>
+                    </div>
+                </ui:repeat>
+                <h:form>
+                    <h:commandButton value="Refresh list" action="#{welcomeBean.refresh}"/>
+                </h:form>
+            </div>
+        </main>
+    </h:body>
+</html>

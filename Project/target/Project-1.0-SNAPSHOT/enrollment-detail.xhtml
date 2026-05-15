@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core">
+    <h:head>
+        <title>THEi HR — Enrollment</title>
+        <h:outputStylesheet name="css/app.css"/>
+    </h:head>
+    <h:body>
+        <f:metadata>
+            <f:event type="preRenderView" listener="#{enrollmentDetailBean.prepare}"/>
+        </f:metadata>
+        <header>
+            <h1>Training enrollment</h1>
+            <nav>
+                <h:link outcome="welcome" value="Home"/>
+                <h:link outcome="enrollments" value="Training enrollments"/>
+                <h:link outcome="employees" value="Employees"/>
+                <h:form style="display:inline">
+                    <h:commandLink action="#{loginBean.logout}" value="Log out"/>
+                </h:form>
+            </nav>
+        </header>
+        <main>
+            <div class="panel">
+                <h2>Details</h2>
+                <h:messages id="mainMessages" styleClass="messages"/>
+                <h:form id="enrollmentForm">
+                    <div class="grid">
+                        <div class="row">
+                            <label>Program name</label>
+                            <h:inputText value="#{enrollmentDetailBean.enrollment.programName}" required="true" size="60"/>
+                        </div>
+                        <div class="row">
+                            <label>Description</label>
+                            <h:inputTextarea value="#{enrollmentDetailBean.enrollment.programDescription}" cols="60" rows="4"/>
+                        </div>
+                        <div class="row">
+                            <label>Enrollment date</label>
+                            <h:inputText value="#{enrollmentDetailBean.enrollment.enrollmentDate}" required="true">
+                                <f:convertDateTime type="date" pattern="yyyy-MM-dd"/>
+                            </h:inputText>
+                        </div>
+                        <div class="row">
+                            <label>Training start date</label>
+                            <h:inputText value="#{enrollmentDetailBean.enrollment.trainingStartDate}" required="true">
+                                <f:convertDateTime type="date" pattern="yyyy-MM-dd"/>
+                            </h:inputText>
+                        </div>
+                        <div class="row">
+                            <label>Total fee (company)</label>
+                            <h:inputText value="#{enrollmentDetailBean.enrollment.totalFee}" required="true">
+                                <f:convertNumber type="number" minFractionDigits="2" maxFractionDigits="2"/>
+                            </h:inputText>
+                        </div>
+                        <div class="row">
+                            <label>Employees</label>
+                            <h:selectManyCheckbox layout="pageDirection" value="#{enrollmentDetailBean.selectedEmployeeIds}">
+                                <f:selectItems value="#{enrollmentDetailBean.employeeSelectItems}"/>
+                            </h:selectManyCheckbox>
+                        </div>
+                    </div>
+                    <p>
+                        <h:commandButton value="Save enrollment" action="#{enrollmentDetailBean.save}"/>
+                    </p>
+                </h:form>
+            </div>
+
+            <h:panelGroup id="feeSection" layout="block" styleClass="panel" rendered="#{enrollmentDetailBean.enrollment.id ne null}">
+                <h2>Fee payments</h2>
+                <div class="grid">
+                    <p>
+                        <strong>Company total fee:</strong>
+                        <h:outputText value="#{enrollmentDetailBean.enrollment.totalFee}">
+                            <f:convertNumber type="currency" currencySymbol="$"/>
+                        </h:outputText>
+                    </p>
+                    <p>
+                        <strong>Recorded to date:</strong>
+                        <h:outputText value="#{enrollmentDetailBean.totalPaid}">
+                            <f:convertNumber type="currency" currencySymbol="$"/>
+                        </h:outputText>
+                    </p>
+                    <p>
+                        <strong>Remaining balance:</strong>
+                        <h:outputText value="#{enrollmentDetailBean.remainingBalance}">
+                            <f:convertNumber type="currency" currencySymbol="$"/>
+                        </h:outputText>
+                    </p>
+                </div>
+                <h:panelGroup rendered="#{enrollmentDetailBean.enrollment.fullyPaid}" layout="block" styleClass="warn">
+                    <p><strong>Fully paid.</strong> Recorded payments have reached the company total fee (or staff marked it complete). Further instalments are not allowed.</p>
+                </h:panelGroup>
+                <h:dataTable id="paymentsTable" value="#{enrollmentDetailBean.enrollment.feePayments}" var="p" styleClass="data">
+                    <h:column>
+                        <f:facet name="header">Date</f:facet>
+                        <h:outputText value="#{p.paymentDate}"><f:convertDateTime type="date" pattern="yyyy-MM-dd"/></h:outputText>
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">Amount</f:facet>
+                        <h:outputText value="#{p.amount}"><f:convertNumber type="currency" currencySymbol="$"/></h:outputText>
+                    </h:column>
+                </h:dataTable>
+                <h:form id="paymentForm">
+                    <h:messages id="paymentMsgs" styleClass="messages"/>
+                    <div class="grid">
+                        <div class="row">
+                            <label for="amountInput">Amount</label>
+                            <h:inputText id="amountInput" value="#{enrollmentDetailBean.paymentAmountText}" maxlength="20"
+                                         disabled="#{enrollmentDetailBean.addInstalmentDisabled}"/>
+                            <h:message for="amountInput" styleClass="messages"/>
+                        </div>
+                        <div class="row">
+                            <label for="dateInput">Payment date</label>
+                            <h:inputText id="dateInput" value="#{enrollmentDetailBean.newPaymentDate}"
+                                         disabled="#{enrollmentDetailBean.addInstalmentDisabled}">
+                                <f:convertDateTime type="date" pattern="yyyy-MM-dd"/>
+                            </h:inputText>
+                            <h:message for="dateInput" styleClass="messages"/>
+                        </div>
+                    </div>
+                    <h:commandButton id="addPaymentBtn" value="Add instalment" action="#{enrollmentDetailBean.addPayment}"
+                                     disabled="#{enrollmentDetailBean.addInstalmentDisabled}">
+                        <f:ajax execute="@form" render=":feeSection :mainMessages :paymentForm:paymentMsgs"/>
+                    </h:commandButton>
+                </h:form>
+                <h:form id="paidForm" style="margin-top:12px;">
+                    <h:commandButton value="Mark fully paid (clears overdue flag)" action="#{enrollmentDetailBean.markFullyPaid}"
+                                     disabled="#{enrollmentDetailBean.enrollment.fullyPaid}">
+                        <f:ajax execute="@form" render=":feeSection :mainMessages"/>
+                    </h:commandButton>
+                </h:form>
+            </h:panelGroup>
+        </main>
+    </h:body>
+</html>
